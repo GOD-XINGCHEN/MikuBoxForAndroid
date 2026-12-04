@@ -617,7 +617,13 @@ fun buildConfig(
 
                 when (rule.outbound) {
                     -1L -> {
-                        userDNSRuleList += makeDnsRuleObj().apply { server = "dns-direct" }
+                        userDNSRuleList += makeDnsRuleObj().apply {
+                            server = "dns-direct"
+                            val directStrategy = SingBoxOptionsUtil.domainStrategy("dns-direct")
+                            if (!useFakeDns && directStrategy.isNotEmpty()) {
+                                _hack_config_map["strategy"] = directStrategy
+                            }
+                        }
                     }
 
                     0L -> {
@@ -700,9 +706,16 @@ fun buildConfig(
             route.rule_set = route.rule_set.distinctBy { it.tag }
         }
 
+        val directDomainStrategy = if (forTest) "" else SingBoxOptionsUtil.domainStrategy("dns-direct")
         for (freedom in arrayOf(TAG_DIRECT, TAG_BYPASS)) outbounds.add(Outbound().apply {
             tag = freedom
             type = "direct"
+            if (directDomainStrategy.isNotEmpty()) {
+                _hack_config_map["domain_resolver"] = mapOf(
+                    "server" to "dns-direct",
+                    "strategy" to directDomainStrategy,
+                )
+            }
         })
 
         // Bypass Lookup for the first profile
