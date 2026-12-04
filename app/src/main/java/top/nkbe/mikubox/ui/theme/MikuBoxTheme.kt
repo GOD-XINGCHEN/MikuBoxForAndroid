@@ -208,11 +208,16 @@ fun MikuBoxTheme(
     var storedNightTheme by remember { mutableIntStateOf(DataStore.nightTheme) }
 
     DisposableEffect(Unit) {
-        val listener = OnPreferenceDataStoreChangeListener { _, key ->
-            when (key) {
-                Key.APP_THEME -> storedAppTheme = DataStore.appTheme
-                "true_dark_enabled" -> storedTrueBlack = DataStore.trueBlackEnabled
-                Key.NIGHT_THEME -> storedNightTheme = DataStore.nightTheme
+        val listener = object : OnPreferenceDataStoreChangeListener {
+            override fun onPreferenceDataStoreChanged(
+                store: androidx.preference.PreferenceDataStore,
+                key: String,
+            ) {
+                when (key) {
+                    Key.APP_THEME -> storedAppTheme = DataStore.appTheme
+                    "true_dark_enabled" -> storedTrueBlack = DataStore.trueBlackEnabled
+                    Key.NIGHT_THEME -> storedNightTheme = DataStore.nightTheme
+                }
             }
         }
         DataStore.configurationStore.registerChangeListener(listener)
